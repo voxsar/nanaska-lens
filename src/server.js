@@ -297,6 +297,45 @@ app.get('/links/:id/export.csv', requireAuth, (req, res) => {
   res.type('text/csv').set('Content-Disposition', `attachment; filename="${link.slug}-analytics.csv"`).send(csv);
 });
 
+function findOwnedQr(req) {
+  const own = ownerClause(req.session, 'q');
+  return db.prepare(`SELECT q.id,q.owner_id,q.name,q.source_url,q.width,q.created_at,u.name owner_name
+    FROM qr_codes q JOIN users u ON u.id=q.owner_id WHERE q.id=? AND ${own.sql}`).get(Number(req.params.id), ...own.args);
+}
+app.get('/qr-codes', requireAuth, (req, res) => {
+  const own = ownerClause(req.session, 'q');
+  const qrCodes = db.prepare(`SELECT q.id,q.name,q.source_url,q.width,q.created_at,u.name owner_name
+    FROM qr_codes q JOIN users u ON u.id=q.owner_id WHERE ${own.sql} ORDER BY q.created_at DESC`).all(...own.args);
+  res.render('qr-library', { qrCodes });
+});
+app.get('/qr-codes/new', requireAuth, (req, res) => res.render('qr-new', { error: '', qr: { name: '', source_url: '' } }));
+app.post('/qr-codes', requireAuth, csrf, async (req, res, next) => {
+  const qr = { name: String(req.body.name || '').trim().slice(0, 160), source_url: String(req.body.source_url || '').trim().slice(0, 4096) };
+  if (!qr.name || !validHttpUrl(qr.source_url)) return res.status(422).render('qr-new', { error: 'Enter a name and a valid http:// or https:// link.', qr });
+  try {
+    const png = await QRCode.toBuffer(qr.source_url, { type: 'png', width: 1000, margin: 3, errorCorrectionLevel: 'H', color: { dark: '#111827', light: '#ffffff' } });
+    const result = db.prepare('INSERT INTO qr_codes(owner_id,name,source_url,png_data,width) VALUES(?,?,?,?,1000)')
+      .run(req.session.id, qr.name, qr.source_url, png);
+    res.redirect(`/qr-codes?message=${encodeURIComponent(`QR code “${qr.name}” saved`) }#qr-${result.lastInsertRowid}`);
+  } catch (error) { next(error); }
+});
+app.get('/qr-codes/:id/image.png', requireAuth, (req, res) => {
+  const qr = findOwnedQr(req); if (!qr) return res.sendStatus(404);
+  const stored = db.prepare('SELECT png_data FROM qr_codes WHERE id=?').get(qr.id);
+  res.type('png').set('Cache-Control', 'private, max-age=3600').send(Buffer.from(stored.png_data));
+});
+app.get('/qr-codes/:id/download.png', requireAuth, (req, res) => {
+  const qr = findOwnedQr(req); if (!qr) return res.sendStatus(404);
+  const stored = db.prepare('SELECT png_data FROM qr_codes WHERE id=?').get(qr.id);
+  const filename = qr.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 80) || 'qr-code';
+  res.type('png').set('Content-Disposition', `attachment; filename="${filename}.png"`).send(Buffer.from(stored.png_data));
+});
+app.post('/qr-codes/:id/delete', requireAuth, csrf, (req, res) => {
+  const qr = findOwnedQr(req); if (!qr) return res.sendStatus(404);
+  db.prepare('DELETE FROM qr_codes WHERE id=?').run(qr.id);
+  res.redirect('/qr-codes?message=' + encodeURIComponent('Saved QR code deleted'));
+});
+
 app.get('/users', requireAdmin, (req, res) => {
   const users = db.prepare(`SELECT u.id,u.email,u.name,u.role,u.created_at,u.last_login_at,count(DISTINCT l.id) links
     FROM users u LEFT JOIN links l ON l.owner_id=u.id GROUP BY u.id ORDER BY u.created_at`).all();

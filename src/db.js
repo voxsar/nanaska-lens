@@ -37,6 +37,12 @@ export function openDatabase(path) {
     CREATE INDEX IF NOT EXISTS idx_clicks_link_created ON clicks(link_id, created_at DESC);
     CREATE INDEX IF NOT EXISTS idx_clicks_created ON clicks(created_at DESC);
     CREATE INDEX IF NOT EXISTS idx_sessions_expiry ON sessions(expires_at);
+    CREATE TABLE IF NOT EXISTS qr_codes (
+      id INTEGER PRIMARY KEY, owner_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      name TEXT NOT NULL, source_url TEXT NOT NULL, png_data BLOB NOT NULL,
+      width INTEGER NOT NULL DEFAULT 1000, created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+    CREATE INDEX IF NOT EXISTS idx_qr_codes_owner_created ON qr_codes(owner_id, created_at DESC);
     CREATE TABLE IF NOT EXISTS email_verifications (
       token_hash TEXT PRIMARY KEY, email TEXT NOT NULL COLLATE NOCASE, name TEXT NOT NULL,
       password_hash TEXT NOT NULL, expires_at TEXT NOT NULL,

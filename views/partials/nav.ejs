@@ -3,6 +3,7 @@
   <nav>
     <a class="nav-link <%= path === '/dashboard' ? 'active' : '' %>" href="/dashboard">Dashboard</a>
     <a class="nav-link <%= path === '/links/new' ? 'active' : '' %>" href="/links/new">New link</a>
+    <a class="nav-link <%= path.startsWith('/qr-codes') ? 'active' : '' %>" href="/qr-codes">QR library</a>
     <% if (user && user.role === 'admin') { %><a class="nav-link <%= path === '/users' ? 'active' : '' %>" href="/users">Accounts</a><% } %>
   </nav>
   <div class="account"><a href="/account"><%= user.name %></a><form method="post" action="/logout"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="link-button">Sign out</button></form></div>

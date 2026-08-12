@@ -1,0 +1,10 @@
+<%- include('partials/head', { title: 'QR library' }) %>
+<%- include('partials/nav') %>
+<main class="container">
+  <section class="page-head"><div><div class="eyebrow">SAVED QR CODES</div><h1>Your QR library.</h1><p>Generate a permanent PNG from any web link and download it whenever you need it.</p></div><a class="button primary" href="/qr-codes/new">＋ Generate QR code</a></section>
+  <% if (!qrCodes.length) { %><section class="panel empty"><div>▦</div><h3>No saved QR codes</h3><p>Paste any link to create your first downloadable PNG.</p><a class="button primary" href="/qr-codes/new">Generate QR code</a></section><% } else { %>
+  <section class="qr-grid"><% qrCodes.forEach(qr => { %><article class="panel saved-qr" id="qr-<%= qr.id %>">
+    <div class="saved-qr-image"><img src="/qr-codes/<%= qr.id %>/image.png" alt="QR code for <%= qr.name %>" loading="lazy"></div>
+    <div class="saved-qr-body"><div class="saved-qr-date"><%= qr.created_at.slice(0,10) %><% if(user.role==='admin'){%> · <%= qr.owner_name %><%}%></div><h2><%= qr.name %></h2><a class="saved-qr-url" href="<%= qr.source_url %>" target="_blank" rel="noreferrer"><%= qr.source_url %></a><div class="saved-qr-actions"><a class="button primary" href="/qr-codes/<%= qr.id %>/download.png">Download PNG</a><form method="post" action="/qr-codes/<%= qr.id %>/delete" data-confirm="Delete this saved QR code?"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="button danger-soft">Delete</button></form></div></div>
+  </article><% }) %></section><% } %>
+</main><%- include('partials/foot') %>

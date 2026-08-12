@@ -1,0 +1,6 @@
+<%- include('partials/head', { title: 'Generate QR code' }) %>
+<%- include('partials/nav') %>
+<main class="container narrow"><a class="back" href="/qr-codes">← QR library</a><section class="page-head compact"><div><div class="eyebrow">GENERATE QR CODE</div><h1>Turn any link into a QR.</h1><p>The high-resolution PNG will be saved to your library.</p></div></section>
+  <% if(error){%><div class="alert"><%= error %></div><%}%>
+  <form method="post" action="/qr-codes" class="form-card"><input type="hidden" name="_csrf" value="<%= csrf %>"><div class="form-section"><h2>QR details</h2><label>Name <span>Used in your library and download filename</span><input name="name" maxlength="160" value="<%= qr.name %>" placeholder="Event registration" required autofocus></label><label>Link<input type="url" name="source_url" maxlength="4096" value="<%= qr.source_url %>" placeholder="https://example.com/page" required></label><div class="qr-note"><b>PNG · 1000 × 1000</b><span>High error correction for reliable printing and scanning.</span></div></div><div class="form-actions"><a class="button ghost" href="/qr-codes">Cancel</a><button class="button primary">Generate and save</button></div></form>
+</main><%- include('partials/foot') %>
