@@ -1,0 +1,6 @@
+<%- include('partials/head', { title: 'Your account' }) %>
+<%- include('partials/nav') %>
+<main class="container narrow"><section class="page-head"><div><div class="eyebrow">ACCOUNT</div><h1>Your account</h1><p>Signed in as <%= user.email %>.</p></div></section>
+  <% if(error){%><div class="alert"><%= error %></div><%}%>
+  <form method="post" action="/account/password" class="form-card"><input type="hidden" name="_csrf" value="<%= csrf %>"><div class="form-section"><h2>Change password</h2><label>Current password<input type="password" name="current_password" autocomplete="current-password" required></label><label>New password <span>At least 12 characters</span><input type="password" name="new_password" minlength="12" autocomplete="new-password" required></label></div><div class="form-actions"><button class="button primary">Update password</button></div></form>
+</main><%- include('partials/foot') %>

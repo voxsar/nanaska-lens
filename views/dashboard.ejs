@@ -1,0 +1,25 @@
+<%- include('partials/head', { title: 'Dashboard' }) %>
+<%- include('partials/nav') %>
+<main class="container">
+  <section class="page-head"><div><div class="eyebrow">OVERVIEW</div><h1>Your links, in focus.</h1><p>Manage destinations and follow every signal.</p></div><a class="button primary" href="/links/new">＋ Create short link</a></section>
+  <section class="stat-grid">
+    <article class="stat"><span>Total links</span><strong><%= stats.links || 0 %></strong><small><%= stats.active || 0 %> active</small></article>
+    <article class="stat accent"><span>Human clicks</span><strong><%= Number(stats.clicks || 0).toLocaleString() %></strong><small>all time</small></article>
+    <article class="stat"><span>Unique visitors</span><strong><%= Number(stats.visitors || 0).toLocaleString() %></strong><small>privacy-safe estimate</small></article>
+    <article class="stat chart-card"><span>Last 14 days</span><div class="mini-bars" aria-label="Clicks over fourteen days"><% const peak=Math.max(1,...trend.map(d=>d.clicks)); trend.forEach(d=>{ %><i title="<%= d.day %>: <%= d.clicks %>" style="height:<%= Math.max(5,d.clicks/peak*100) %>%"></i><% }) %></div></article>
+  </section>
+  <section class="panel">
+    <div class="panel-head"><div><h2>Short links</h2><p>Destinations can be changed at any time.</p></div><div class="search"><input id="link-search" type="search" placeholder="Search links…"></div></div>
+    <% if (!links.length) { %><div class="empty"><div>⌁</div><h3>No links yet</h3><p>Create your first short link and QR code.</p><a class="button primary" href="/links/new">Create link</a></div><% } else { %>
+    <div class="table-wrap"><table><thead><tr><th>Link</th><th>Status</th><th>Clicks</th><th>Last click</th><th></th></tr></thead><tbody id="links-table">
+      <% links.forEach(link => { %><tr data-search="<%= (link.title+' '+link.slug+' '+link.destination_url).toLowerCase() %>">
+        <td><div class="link-title"><a href="/links/<%= link.id %>"><%= link.title %></a><button class="copy icon-button" data-copy="<%= baseUrl %>/<%= link.slug %>" title="Copy short link">⧉</button></div><code><%= baseUrl.replace(/^https?:\/\//,'') %>/<%= link.slug %></code><div class="destination"><%= link.destination_url %></div></td>
+        <td><span class="badge <%= link.active ? 'live' : 'paused' %>"><%= link.active ? '● Active' : 'Paused' %></span></td>
+        <td><strong><%= Number(link.clicks).toLocaleString() %></strong><small class="block"><%= link.recent_clicks %> this week</small></td>
+        <td class="muted"><%= link.last_click ? link.last_click.replace('T',' ') : 'Never' %></td>
+        <td><a class="row-action" href="/links/<%= link.id %>">View →</a></td>
+      </tr><% }) %>
+    </tbody></table></div><% } %>
+  </section>
+</main>
+<%- include('partials/foot') %>

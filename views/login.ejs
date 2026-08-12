@@ -1,0 +1,24 @@
+<%- include('partials/head', { title: 'Sign in' }) %>
+<main class="login-shell">
+  <section class="login-art">
+    <div class="eyebrow light">SHORT LINKS · CLEAR SIGNALS</div>
+    <h1>See where every<br>click begins.</h1>
+    <p>Create durable short links, update destinations without reprinting QR codes, and understand your audience.</p>
+    <div class="lens-orbit"><div class="lens-core"></div></div>
+  </section>
+  <section class="login-panel">
+    <div class="login-form-wrap">
+      <div class="brand large"><span class="brand-mark">N</span><span>Nanaska <b>Lens</b></span></div>
+      <h2>Welcome back</h2><p class="muted">Sign in to manage links and analytics.</p>
+      <% if (error) { %><div class="alert"><%= error %></div><% } %>
+      <form method="post" action="/login" class="stack">
+        <input type="hidden" name="next" value="<%= next %>">
+        <label>Email address<input type="email" name="email" autocomplete="username" required autofocus></label>
+        <label>Password<input type="password" name="password" autocomplete="current-password" required></label>
+        <button class="button primary wide" type="submit">Sign in</button>
+      </form>
+      <p class="auth-switch">New here? <a href="/register">Create an account with @nanaska.com</a></p>
+    </div>
+  </section>
+</main>
+</body></html>

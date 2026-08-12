@@ -1,0 +1,7 @@
+<%- include('partials/head', { title: 'Accounts' }) %>
+<%- include('partials/nav') %>
+<main class="container"><section class="page-head"><div><div class="eyebrow">ADMINISTRATION</div><h1>Team accounts</h1><p>Give trusted people access to their own links.</p></div></section>
+  <% if(error){%><div class="alert"><%= error %></div><%}%>
+  <div class="admin-grid"><section class="panel"><div class="panel-head"><h2>Accounts</h2></div><div class="table-wrap"><table><thead><tr><th>Name</th><th>Role</th><th>Links</th><th>Last login</th></tr></thead><tbody><% users.forEach(u=>{%><tr><td><strong><%= u.name %></strong><small class="block"><%= u.email %></small></td><td><span class="badge"><%= u.role %></span></td><td><%= u.links %></td><td class="muted"><%= u.last_login_at||'Never' %></td></tr><%})%></tbody></table></div></section>
+  <section class="panel compact-panel"><h2>Create account</h2><form class="stack" method="post" action="/users"><input type="hidden" name="_csrf" value="<%= csrf %>"><label>Name<input name="name" required></label><label>Email<input type="email" name="email" required></label><label>Temporary password<input type="password" name="password" minlength="12" required></label><label>Role<select name="role"><option value="member">Member</option><option value="admin">Administrator</option></select></label><button class="button primary">Create account</button></form></section></div>
+</main><%- include('partials/foot') %>

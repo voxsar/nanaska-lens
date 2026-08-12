@@ -1,0 +1,3 @@
+<%- include('partials/head', { title: success ? 'Email verified' : 'Verification failed' }) %>
+<main class="error-page"><div class="brand large"><span class="brand-mark">N</span><span>Nanaska <b>Lens</b></span></div><div class="sent-icon"><%= success ? '✓' : '!' %></div><h1><%= success ? 'Email verified' : 'Link invalid or expired' %></h1><p><%= success ? 'Your account is ready and you are signed in.' : 'Request a new verification email by registering again.' %></p><a class="button primary" href="<%= success ? '/dashboard' : '/register' %>"><%= success ? 'Open dashboard' : 'Try again' %></a></main>
+</body></html>

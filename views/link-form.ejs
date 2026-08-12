@@ -1,0 +1,22 @@
+<%- include('partials/head', { title: editing ? 'Edit link' : 'New link' }) %>
+<%- include('partials/nav') %>
+<main class="container narrow">
+  <a class="back" href="<%= editing ? '/links/'+link.id : '/dashboard' %>">← Back</a>
+  <section class="page-head compact"><div><div class="eyebrow"><%= editing ? 'EDIT LINK' : 'CREATE LINK' %></div><h1><%= editing ? 'Adjust the signal.' : 'A new point of focus.' %></h1><p><%= editing ? 'Changes take effect immediately.' : 'Choose a memorable alias and destination.' %></p></div></section>
+  <% if (error) { %><div class="alert"><%= error %></div><% } %>
+  <form method="post" action="<%= editing ? '/links/'+link.id : '/links' %>" class="form-card">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <div class="form-section"><h2>Link details</h2>
+      <label>Title <span>Internal label</span><input name="title" value="<%= link.title %>" maxlength="160" required placeholder="Autumn campaign"></label>
+      <label>Destination URL<input type="url" name="destination_url" value="<%= link.destination_url %>" required placeholder="https://example.com/page"></label>
+      <label>Short alias<div class="input-prefix"><span><%= baseUrl.replace(/^https?:\/\//,'') %>/</span><input name="slug" value="<%= link.slug %>" maxlength="64" pattern="[A-Za-z0-9][A-Za-z0-9_-]{0,63}" required placeholder="campaign"></div></label>
+      <label>Description <span>Optional</span><textarea name="description" maxlength="500" rows="3" placeholder="Notes for your team"><%= link.description %></textarea></label>
+    </div>
+    <div class="form-section"><h2>Behavior</h2><div class="two-col">
+      <label>Redirect type<select name="redirect_code"><% [[302,'302 · Temporary (recommended)'],[307,'307 · Preserve request'],[301,'301 · Permanent'],[308,'308 · Permanent, preserve request']].forEach(option=>{ %><option value="<%= option[0] %>" <%= Number(link.redirect_code)===option[0]?'selected':'' %>><%= option[1] %></option><% }) %></select></label>
+      <label>Expiration <span>Optional</span><input type="datetime-local" name="expires_at" value="<%= link.expires_at ? String(link.expires_at).replace(' ','T').slice(0,16) : '' %>"></label>
+    </div><label class="toggle-row"><input type="checkbox" name="active" value="1" <%= link.active ? 'checked' : '' %>><span class="toggle"></span><span><b>Link is active</b><small>Inactive links show an unavailable page.</small></span></label></div>
+    <div class="form-actions"><a class="button ghost" href="<%= editing ? '/links/'+link.id : '/dashboard' %>">Cancel</a><button class="button primary" type="submit"><%= editing ? 'Save changes' : 'Create short link' %></button></div>
+  </form>
+</main>
+<%- include('partials/foot') %>
